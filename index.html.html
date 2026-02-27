@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TOIS – The Online International School</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream:   #F0EBE0;
+    --navy:    #1B2D5B;
+    --red:     #C0392B;
+    --white:   #FFFFFF;
+    --gray:    #5A6478;
+    --border:  #D8D0C4;
+    --navy-light: #2A3F75;
+    --cream-dark: #E4DCCF;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--navy);
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top:0; left:0; right:0; z-index:200;
+    background: var(--navy);
+    height: 68px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 5%;
+    box-shadow: 0 2px 16px rgba(27,45,91,0.18);
+  }
+
+  .nav-brand {
+    display: flex; align-items: center; gap: 0.75rem; cursor:pointer;
+  }
+  .logo-icon { width: 40px; height: 40px; flex-shrink:0; }
+  .nav-brand-text .t1 {
+    display:block; font-size:1.05rem; font-weight:700; color:#FFFFFF; letter-spacing:0.5px;
+  }
+  .nav-brand-text .t2 {
+    display:block; font-size:0.62rem; font-weight:400; color:rgba(255,255,255,0.5); letter-spacing:2.5px; text-transform:uppercase; margin-top:1px;
+  }
+  .nav-tagline {
+    font-size:0.7rem; color:rgba(255,255,255,0.4); letter-spacing:1.5px; text-transform:uppercase; font-style:italic;
+  }
+
+  .nav-links { display:flex; gap:0.25rem; list-style:none; }
+  .nav-links a {
+    color: rgba(255,255,255,0.65);
+    text-decoration:none;
+    font-size:0.82rem; font-weight:500; letter-spacing:0.5px;
+    padding: 0.5rem 1rem;
+    transition: color 0.18s, background 0.18s;
+    cursor:pointer;
+    display:block;
+  }
+  .nav-links a:hover { color:#fff; background: rgba(255,255,255,0.08); }
+  .nav-links a.active { color:#fff; background: var(--red); }
+
+  .hamburger { display:none; flex-direction:column; gap:5px; cursor:pointer; padding:4px; }
+  .hamburger span { width:24px; height:2px; background:#fff; display:block; }
+
+  /* ── PAGES ── */
+  .page { display:none; padding-top:68px; min-height:100vh; }
+  .page.active { display:block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from {opacity:0; transform:translateY(6px);} to {opacity:1; transform:translateY(0);} }
+
+  /* ── SHARED ── */
+  .eyebrow {
+    font-size:0.72rem; letter-spacing:3.5px; text-transform:uppercase;
+    font-weight:600; margin-bottom:0.9rem; display:inline-block;
+  }
+  .eyebrow.light { color: rgba(255,255,255,0.5); }
+  .eyebrow.red   { color: var(--red); }
+  .eyebrow.navy  { color: var(--navy); }
+
+  h1, h2, h3 { font-family:'DM Serif Display', serif; }
+
+  .section-title {
+    font-size: clamp(1.9rem, 4vw, 3.2rem);
+    line-height: 1.15;
+    margin-bottom: 1rem;
+  }
+  .rule { width:48px; height:3px; background:var(--red); margin:1.2rem 0 2rem; display:block; }
+  .rule.center { margin:1.2rem auto 2rem; }
+
+  .btn-primary {
+    display:inline-block; background:var(--red); color:#fff;
+    padding:0.9rem 2.2rem; font-weight:600; font-size:0.88rem; letter-spacing:1px; text-transform:uppercase;
+    border:none; cursor:pointer; text-decoration:none;
+    transition:background 0.2s, transform 0.15s;
+  }
+  .btn-primary:hover { background:#A5291F; transform:translateY(-2px); }
+
+  .btn-outline {
+    display:inline-block; border:2px solid var(--navy); color:var(--navy); background:transparent;
+    padding:0.85rem 2rem; font-weight:600; font-size:0.88rem; letter-spacing:1px; text-transform:uppercase;
+    cursor:pointer; text-decoration:none; transition:background 0.2s, color 0.2s;
+  }
+  .btn-outline:hover { background:var(--navy); color:#fff; }
+
+  .btn-ghost {
+    display:inline-block; border:2px solid rgba(255,255,255,0.45); color:#fff; background:transparent;
+    padding:0.85rem 2rem; font-weight:600; font-size:0.88rem; letter-spacing:1px; text-transform:uppercase;
+    cursor:pointer; text-decoration:none; transition:background 0.2s;
+  }
+  .btn-ghost:hover { background:rgba(255,255,255,0.1); }
+
+  /* ════════════════
+     HOME
+  ════════════════ */
+
+  .hero {
+    background:var(--navy);
+    padding:90px 5% 80px;
+    display:grid; grid-template-columns:1fr 1fr; gap:4rem; align-items:center;
+    position:relative; overflow:hidden;
+  }
+  .hero::after {
+    content:''; position:absolute; right:-60px; top:-60px;
+    width:380px; height:380px; border-radius:50%;
+    background:radial-gradient(circle, rgba(192,57,43,0.1) 0%, transparent 70%);
+    pointer-events:none;
+  }
+  .hero-tag {
+    display:inline-block; background:var(--red); color:#fff;
+    font-size:0.7rem; letter-spacing:2px; text-transform:uppercase; font-weight:600;
+    padding:0.35rem 0.85rem; margin-bottom:1.5rem;
+  }
+  .hero h1 {
+    font-size:clamp(2.2rem,5vw,3.8rem); color:#fff; line-height:1.1; margin-bottom:1.2rem;
+  }
+  .hero h1 em { color:var(--cream); font-style:italic; }
+  .hero-sub { color:rgba(255,255,255,0.6); font-size:1rem; line-height:1.8; margin-bottom:2rem; }
+  .hero-btns { display:flex; gap:1rem; flex-wrap:wrap; }
+
+  .hero-card { background:var(--cream); padding:2.5rem; }
+  .hc-label { font-size:0.7rem; letter-spacing:3px; text-transform:uppercase; color:var(--gray); font-weight:600; margin-bottom:1.2rem; }
+  .hc-price {
+    font-family:'DM Serif Display',serif;
+    font-size:2.6rem; color:var(--red); line-height:1.15; margin-bottom:0.4rem;
+  }
+  .hc-sub { font-size:0.82rem; color:var(--gray); margin-bottom:1.8rem; line-height:1.5; }
+  .hc-features { list-style:none; display:flex; flex-direction:column; gap:0.8rem; }
+  .hc-features li {
+    font-size:0.88rem; color:var(--navy);
+    display:flex; align-items:flex-start; gap:0.7rem; line-height:1.5;
+  }
+  .hc-features li::before { content:'✓'; color:var(--red); font-weight:700; flex-shrink:0; margin-top:1px; }
+  .hc-motto {
+    margin-top:2rem; padding-top:1.5rem; border-top:1px solid var(--border);
+    font-family:'DM Serif Display',serif; font-style:italic; font-size:1rem; color:var(--navy); text-align:center;
+  }
+
+  /* Pain */
+  .pain-section { padding:80px 5%; background:var(--white); }
+  .pain-intro p { color:var(--gray); line-height:1.8; font-size:0.95rem; margin-bottom:1rem; max-width:680px; }
+  .pain-grid {
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+    gap:1.5px; margin-top:3rem; background:var(--border);
+  }
+  .pain-card { background:var(--cream); padding:2.2rem; position:relative; }
+  .pain-card .p-num {
+    font-family:'DM Serif Display',serif; font-size:3.5rem; color:rgba(27,45,91,0.06);
+    position:absolute; top:1rem; right:1.5rem; line-height:1;
+  }
+  .pain-card .p-icon {
+    width:44px; height:44px; background:var(--navy);
+    display:flex; align-items:center; justify-content:center;
+    margin-bottom:1.2rem; font-size:1.3rem;
+  }
+  .pain-card h3 { font-size:1.1rem; color:var(--navy); margin-bottom:0.6rem; }
+  .pain-card p { font-size:0.875rem; color:var(--gray); line-height:1.7; }
+
+  /* Question Banner */
+  .question-banner {
+    background:var(--navy); padding:80px 5%; text-align:center; position:relative; overflow:hidden;
+  }
+  .question-banner::before {
+    content:''; position:absolute; inset:0;
+    background:repeating-linear-gradient(45deg,transparent,transparent 40px,rgba(255,255,255,0.012) 40px,rgba(255,255,255,0.012) 41px);
+  }
+  .question-banner h2 {
+    font-size:clamp(1.8rem,4vw,3.2rem); color:#fff;
+    max-width:780px; margin:0 auto 1.2rem; line-height:1.2; position:relative;
+  }
+  .question-banner h2 em { color:var(--cream); font-style:italic; }
+  .question-banner p {
+    color:rgba(255,255,255,0.6); max-width:620px; margin:0 auto 2.5rem;
+    line-height:1.8; font-size:0.95rem; position:relative;
+  }
+  .question-banner strong { color:#fff; }
+
+  /* Stats */
+  .stats-row {
+    background:var(--cream-dark);
+    display:grid; grid-template-columns:repeat(4,1fr);
+    border-bottom:3px solid var(--navy);
+  }
+  .stat-cell { padding:2.5rem 2rem; text-align:center; border-right:1px solid var(--border); }
+  .stat-cell:last-child { border-right:none; }
+  .stat-cell .sn { font-family:'DM Serif Display',serif; font-size:2.8rem; color:var(--red); display:block; line-height:1; }
+  .stat-cell .sl { font-size:0.8rem; color:var(--gray); margin-top:0.5rem; line-height:1.5; }
+
+  /* Model strip */
+  .how-strip {
+    background:var(--cream); padding:80px 5%;
+    display:grid; grid-template-columns:1fr 1fr; gap:4rem; align-items:center;
+  }
+  .how-strip h2 { font-size:clamp(1.8rem,3.5vw,3rem); color:var(--navy); margin-bottom:1rem; }
+  .how-strip p  { color:var(--gray); line-height:1.8; font-size:0.95rem; margin-bottom:1.5rem; }
+  .model-visual { display:flex; flex-direction:column; }
+  .model-row {
+    display:flex; align-items:stretch;
+    border:1px solid var(--border); border-bottom:none;
+  }
+  .model-row:last-child { border-bottom:1px solid var(--border); }
+  .model-day {
+    background:var(--navy); color:#fff; width:100px; flex-shrink:0;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:1rem; text-align:center;
+  }
+  .model-row.red-row .model-day { background:var(--red); }
+  .model-day .md-icon { font-size:1.3rem; margin-bottom:0.2rem; }
+  .model-day .md-label { font-size:0.58rem; letter-spacing:1.5px; text-transform:uppercase; color:rgba(255,255,255,0.5); }
+  .model-day .md-name  { font-weight:700; font-size:0.82rem; color:#fff; margin-top:0.1rem; }
+  .model-body { padding:1rem 1.3rem; background:var(--white); display:flex; flex-direction:column; justify-content:center; }
+  .model-body h4 { font-size:0.9rem; color:var(--navy); margin-bottom:0.2rem; }
+  .model-body p  { font-size:0.78rem; color:var(--gray); line-height:1.5; }
+
+  /* ════════════════
+     HOW WE WORK
+  ════════════════ */
+  .page-hero {
+    background:var(--navy); padding:70px 5% 60px;
+    position:relative; overflow:hidden;
+  }
+  .page-hero::after {
+    content:''; position:absolute; bottom:0; left:0; right:0; height:32px;
+    background:var(--cream); clip-path:polygon(0 100%,100% 100%,100% 0);
+  }
+  .page-hero h1 { font-size:clamp(2rem,5vw,3.8rem); color:#fff; margin-bottom:0.8rem; }
+  .page-hero h1 em { color:var(--cream); font-style:italic; }
+  .page-hero p  { color:rgba(255,255,255,0.6); max-width:580px; line-height:1.8; font-size:0.95rem; }
+
+  .content-block { padding:70px 5%; }
+  .content-block.white { background:var(--white); }
+  .content-block.cream { background:var(--cream); }
+  .content-block.navy  { background:var(--navy); }
+
+  .intro-para { max-width:820px; margin:0 auto; text-align:center; }
+  .intro-para p { color:var(--gray); line-height:1.9; font-size:0.97rem; margin-bottom:1.1rem; }
+
+  .schedule-table {
+    max-width:900px; margin:3rem auto 0;
+    border:1px solid var(--border);
+  }
+  .sched-row {
+    display:grid; grid-template-columns:130px 1fr;
+    border-bottom:1px solid var(--border);
+  }
+  .sched-row:last-child { border-bottom:none; }
+  .sched-day {
+    background:var(--navy); color:#fff; padding:1.5rem;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
+  }
+  .sched-row.red-day .sched-day { background:var(--red); }
+  .sched-day .sd-icon { font-size:1.5rem; margin-bottom:0.3rem; }
+  .sched-day .sd-name { font-weight:700; font-size:0.88rem; }
+  .sched-day .sd-label { font-size:0.6rem; letter-spacing:2px; text-transform:uppercase; color:rgba(255,255,255,0.5); margin-top:2px; }
+  .sched-body { background:var(--white); padding:1.4rem 1.8rem; }
+  .sched-body h4 { font-family:'DM Serif Display',serif; color:var(--navy); font-size:1.05rem; margin-bottom:0.4rem; }
+  .sched-body p  { color:var(--gray); font-size:0.87rem; line-height:1.6; }
+
+  .cam-block {
+    display:grid; grid-template-columns:1fr 1fr; gap:4rem; align-items:center;
+    max-width:1100px; margin:0 auto;
+  }
+  .cam-badge {
+    background:var(--cream); padding:3rem; text-align:center; border:2px solid var(--border);
+  }
+  .cam-badge .cb-icon { font-size:4rem; margin-bottom:1rem; display:block; }
+  .cam-badge .cb-title { font-family:'DM Serif Display',serif; font-size:1.5rem; color:var(--navy); margin-bottom:0.3rem; }
+  .cam-badge .cb-full  { font-size:0.75rem; color:var(--gray); letter-spacing:1px; margin-bottom:1.5rem; }
+  .cam-badge .cb-desc  { font-size:0.85rem; color:var(--gray); line-height:1.7; }
+  .cam-text h2 { font-size:clamp(1.6rem,3vw,2.6rem); color:#fff; margin-bottom:1.2rem; }
+  .cam-text h2 em { color:var(--cream); font-style:italic; }
+  .cam-text p  { color:rgba(255,255,255,0.6); font-size:0.9rem; line-height:1.8; margin-bottom:1rem; }
+  .cam-point {
+    border-left:3px solid var(--red); padding:1rem 1.5rem;
+    background:rgba(255,255,255,0.05); margin-bottom:1rem;
+  }
+  .cam-point p { color:rgba(255,255,255,0.7); font-size:0.88rem; line-height:1.6; margin:0; }
+  .cam-point strong { color:#fff; }
+
+  /* ════════════════
+     ABOUT
+  ════════════════ */
+  .founder-section { padding:80px 5%; background:var(--white); }
+  .founder-grid {
+    display:grid; grid-template-columns:270px 1fr; gap:4rem; align-items:start;
+    max-width:1100px; margin:0 auto;
+  }
+  .founder-card { background:var(--navy); padding:2.5rem; text-align:center; }
+  .founder-card .fc-avatar {
+    width:90px; height:90px; background:rgba(255,255,255,0.08); border-radius:50%;
+    margin:0 auto 1.2rem; display:flex; align-items:center; justify-content:center; font-size:2.5rem;
+  }
+  .founder-card h3 { font-family:'DM Serif Display',serif; color:#fff; font-size:1.3rem; margin-bottom:0.3rem; }
+  .founder-card .fc-title { font-size:0.75rem; color:rgba(255,255,255,0.5); letter-spacing:2px; text-transform:uppercase; margin-bottom:1.5rem; }
+  .founder-card .fc-tag {
+    background:var(--red); color:#fff;
+    font-size:0.68rem; letter-spacing:1.5px; text-transform:uppercase; font-weight:600;
+    padding:0.4rem 0.9rem; display:inline-block;
+  }
+  .founder-text h2 { font-size:clamp(1.8rem,3vw,2.8rem); color:var(--navy); margin-bottom:1rem; }
+  .founder-text p  { color:var(--gray); line-height:1.85; font-size:0.95rem; margin-bottom:1.2rem; }
+  .quote-pull {
+    border-left:3px solid var(--red); padding:1.2rem 1.8rem;
+    background:var(--cream); margin:1.8rem 0;
+  }
+  .quote-pull p { font-family:'DM Serif Display',serif; font-style:italic; font-size:1.1rem; color:var(--navy); line-height:1.6; margin:0; }
+
+  .big-stat-block { background:var(--navy); padding:80px 5%; text-align:center; }
+  .big-stat-block .bs-num {
+    font-family:'DM Serif Display',serif;
+    font-size:clamp(6rem,14vw,11rem); color:var(--red); line-height:1; display:block;
+  }
+  .big-stat-block h2 { font-size:clamp(1.4rem,3vw,2.2rem); color:#fff; margin:0.5rem 0 1rem; }
+  .big-stat-block p  { color:rgba(255,255,255,0.55); max-width:660px; margin:0 auto; line-height:1.8; font-size:0.92rem; }
+
+  .teachers-section { padding:80px 5%; background:var(--cream); }
+  .ts-head { text-align:center; max-width:680px; margin:0 auto 3rem; }
+  .ts-head p { color:var(--gray); line-height:1.8; font-size:0.95rem; margin-top:0.5rem; }
+  .teacher-grid {
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+    gap:1.5px; background:var(--border);
+  }
+  .tc { background:var(--white); padding:2rem; border-top:3px solid var(--navy); }
+  .tc .tc-icon { font-size:1.8rem; margin-bottom:1rem; }
+  .tc h4 { font-family:'DM Serif Display',serif; font-size:1.1rem; color:var(--navy); margin-bottom:0.5rem; }
+  .tc p  { font-size:0.85rem; color:var(--gray); line-height:1.6; }
+
+  /* ════════════════
+     CONTACT
+  ════════════════ */
+  .contact-section { padding:80px 5%; }
+  .contact-wrap { max-width:860px; margin:0 auto; }
+  .contact-wrap > h2 { font-size:clamp(2rem,4vw,3.5rem); color:var(--navy); margin-bottom:0.5rem; }
+  .contact-wrap > p  { color:var(--gray); line-height:1.8; margin-bottom:3rem; max-width:600px; }
+  .contact-cta-grid {
+    display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; margin-bottom:2rem;
+  }
+  .cta-card {
+    display:block; text-decoration:none; padding:2.5rem 2rem; text-align:center;
+    transition:transform 0.2s, box-shadow 0.2s;
+  }
+  .cta-card:hover { transform:translateY(-4px); box-shadow:0 12px 40px rgba(0,0,0,0.15); }
+  .cta-card.wa { background:#25D366; }
+  .cta-card.fb { background:#1877F2; }
+  .cta-card .cc-icon { font-size:2.8rem; margin-bottom:0.8rem; display:block; }
+  .cta-card h3 { font-family:'DM Serif Display',serif; font-size:1.5rem; color:#fff; margin-bottom:0.4rem; }
+  .cta-card p  { font-size:0.85rem; color:rgba(255,255,255,0.8); line-height:1.5; }
+  .cta-card .cc-num { font-size:1rem; font-weight:700; color:#fff; margin-top:0.5rem; display:block; }
+  .contact-info { background:var(--navy); padding:2.5rem; }
+  .contact-info h4 { font-family:'DM Serif Display',serif; color:#fff; font-size:1.2rem; margin-bottom:1.5rem; }
+  .info-row { display:flex; justify-content:space-between; padding:0.8rem 0; border-bottom:1px solid rgba(255,255,255,0.07); }
+  .info-row:last-child { border-bottom:none; }
+  .info-row .ir-label { color:rgba(255,255,255,0.5); font-size:0.88rem; }
+  .info-row .ir-val   { color:#fff; font-size:0.88rem; font-weight:600; }
+
+  /* FOOTER */
+  footer {
+    background:#0E1A35; padding:2.5rem 5%;
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem;
+  }
+  .footer-brand { display:flex; align-items:center; gap:0.75rem; }
+  .footer-brand .t1 { font-size:1.05rem; font-weight:700; color:#fff; }
+  .footer-brand .t2 { font-size:0.62rem; color:rgba(255,255,255,0.35); letter-spacing:2px; text-transform:uppercase; margin-top:1px; display:block; }
+  footer p { color:rgba(255,255,255,0.25); font-size:0.78rem; }
+
+  /* RESPONSIVE */
+  @media(max-width:900px) {
+    .hero { grid-template-columns:1fr; }
+    .stats-row { grid-template-columns:1fr 1fr; }
+    .how-strip { grid-template-columns:1fr; }
+    .cam-block { grid-template-columns:1fr; }
+    .founder-grid { grid-template-columns:1fr; }
+    .nav-tagline { display:none; }
+  }
+  @media(max-width:640px) {
+    .contact-cta-grid { grid-template-columns:1fr; }
+    .nav-links { display:none; }
+    .nav-links.open {
+      display:flex; flex-direction:column; position:fixed; top:68px; left:0; right:0;
+      background:var(--navy); padding:1.5rem 5%; gap:0.25rem;
+      box-shadow:0 8px 30px rgba(0,0,0,0.3);
+    }
+    .hamburger { display:flex; }
+    .stats-row { grid-template-columns:1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand" onclick="showPage('home')">
+    <svg class="logo-icon" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="40" cy="36" r="26" stroke="#FFFFFF" stroke-width="2.5" fill="none"/>
+      <ellipse cx="40" cy="36" rx="11" ry="26" stroke="#FFFFFF" stroke-width="2" fill="none"/>
+      <line x1="14" y1="36" x2="66" y2="36" stroke="#FFFFFF" stroke-width="2"/>
+      <line x1="17" y1="22" x2="63" y2="22" stroke="rgba(255,255,255,0.7)" stroke-width="1.5"/>
+      <line x1="17" y1="50" x2="63" y2="50" stroke="rgba(255,255,255,0.7)" stroke-width="1.5"/>
+      <rect x="29" y="27" width="22" height="15" rx="2" fill="#C0392B" stroke="#FFFFFF" stroke-width="1.5"/>
+      <rect x="27" y="42" width="26" height="3" rx="1" fill="#FFFFFF"/>
+    </svg>
+    <div class="nav-brand-text">
+      <span class="t1">The Online</span>
+      <span class="t2">International School</span>
+    </div>
+  </div>
+  <div class="nav-tagline">Superior Education for Less</div>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#" onclick="showPage('home');return false;" class="active" id="nav-home">Home</a></li>
+    <li><a href="#" onclick="showPage('how');return false;" id="nav-how">How We Work</a></li>
+    <li><a href="#" onclick="showPage('about');return false;" id="nav-about">About Us</a></li>
+    <li><a href="#" onclick="showPage('contact');return false;" id="nav-contact">Contact</a></li>
+  </ul>
+  <div class="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+
+<!-- ════════ HOME ════════ -->
+<div class="page active" id="page-home">
+
+  <section class="hero">
+    <div>
+      <div class="hero-tag">Superior Education for Less</div>
+      <h1>Your Child Deserves<br>More Than What<br><em>School Delivers</em></h1>
+      <p class="hero-sub">International education. Cambridge board certificate. A fraction of the cost. Built for academically independent students aged 11–18 who are ready to thrive on their own terms.</p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="showPage('how')">How We Work →</button>
+        <button class="btn-ghost" onclick="showPage('contact')">Talk to Us</button>
+      </div>
+    </div>
+    <div class="hero-card">
+      <div class="hc-label">What TOIS Offers</div>
+      <div class="hc-price">1 Model.<br>Full Results.</div>
+      <div class="hc-sub">Same Cambridge certificate. A fraction of the cost. More time for what matters.</div>
+      <ul class="hc-features">
+        <li>3 days/week live online lessons with expert teachers</li>
+        <li>1 day in school — practicals, labs, face-to-face</li>
+        <li>Afternoon social activities &amp; student meetups</li>
+        <li>Cambridge CAIE certificate — recognised worldwide</li>
+        <li>No unnecessary fees. No wasted commute hours.</li>
+      </ul>
+      <div class="hc-motto">"Superior Education for Less"</div>
+    </div>
+  </section>
+
+  <section class="pain-section">
+    <div class="pain-intro">
+      <span class="eyebrow red">The Real Problem</span>
+      <h2 class="section-title">Traditional Schools Are Costing<br>You More Than Just Money</h2>
+      <span class="rule"></span>
+      <p>Every morning: the rush, the commute, the long days. Every term: the invoice that keeps growing. And underneath it all — a system not designed for your child's ability, but for the average of everyone in the room.</p>
+    </div>
+    <div class="pain-grid">
+      <div class="pain-card">
+        <div class="p-num">01</div>
+        <div class="p-icon">💸</div>
+        <h3>The Fees Never Stop</h3>
+        <p>Tuition, registration, activity fees, uniforms, materials, field trips. International school costs can reach staggering annual sums — and they rise every year. For what, exactly?</p>
+      </div>
+      <div class="pain-card">
+        <div class="p-num">02</div>
+        <div class="p-icon">🕐</div>
+        <h3>Hours Wasted Every Week</h3>
+        <p>The morning rush. The commute. Sitting in lessons that move too slowly for a capable student. That time is gone forever — time that could have been spent studying, resting, or growing.</p>
+      </div>
+      <div class="pain-card">
+        <div class="p-num">03</div>
+        <div class="p-icon">📉</div>
+        <h3>Built for the Average, Not Your Child</h3>
+        <p>Schools are designed to carry everyone forward together. If your child is ahead, they wait. The curriculum moves at the pace of the room — not at the pace of your child's potential.</p>
+      </div>
+      <div class="pain-card">
+        <div class="p-num">04</div>
+        <div class="p-icon">🏫</div>
+        <h3>Paying for Things They Don't Need</h3>
+        <p>Enormous campuses. Large administrative teams. Specialist support programmes. All built into your fee. Your capable child is subsidising a system designed largely around someone else.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="question-banner">
+    <span class="eyebrow light" style="display:block;margin-bottom:1rem;">The Question Every Parent Should Ask</span>
+    <h2>Does Your Son or Daughter<br><em>Really Need All of That?</em></h2>
+    <p>If they are self-motivated, academically capable, and ready to take ownership of their learning — TOIS is designed precisely for them. <strong>They will excel. And you will save.</strong></p>
+    <button class="btn-primary" onclick="showPage('contact')">Find Out if TOIS Is Right for Your Child</button>
+  </section>
+
+  <section class="stats-row">
+    <div class="stat-cell">
+      <span class="sn">3</span>
+      <div class="sl">Live online school days per week with qualified teachers</div>
+    </div>
+    <div class="stat-cell">
+      <span class="sn">1</span>
+      <div class="sl">In-person school day for labs, practicals &amp; face-to-face</div>
+    </div>
+    <div class="stat-cell">
+      <span class="sn">CAIE</span>
+      <div class="sl">Cambridge board certificate — what universities actually require</div>
+    </div>
+    <div class="stat-cell">
+      <span class="sn">↓</span>
+      <div class="sl">Dramatically lower cost than full-time international schools</div>
+    </div>
+  </section>
+
+  <section class="how-strip">
+    <div>
+      <span class="eyebrow navy">A Smarter Model</span>
+      <h2 class="section-title">Structured for<br>Independent Learners</h2>
+      <span class="rule"></span>
+      <p>TOIS combines live online teaching, one essential in-school day, and regular social activities — giving your child everything that matters and cutting everything that doesn't.</p>
+      <p>The result: a fully Cambridge-compliant international education, at genuinely affordable cost, with more time for focused study and real development.</p>
+      <button class="btn-outline" onclick="showPage('how')">See the Full Model →</button>
+    </div>
+    <div class="model-visual">
+      <div class="model-row">
+        <div class="model-day"><div class="md-icon">💻</div><div class="md-label">Mon–Wed</div><div class="md-name">Online</div></div>
+        <div class="model-body">
+          <h4>3 Days Online Learning</h4>
+          <p>Live interactive lessons from expert teachers. Real-time instruction, structured timetable, from home.</p>
+        </div>
+      </div>
+      <div class="model-row red-row">
+        <div class="model-day"><div class="md-icon">🏫</div><div class="md-label">Thursday</div><div class="md-name">In School</div></div>
+        <div class="model-body">
+          <h4>1 Day In School</h4>
+          <p>Labs, exams, teacher meetings, and face-to-face collaboration. Everything that needs a physical space.</p>
+        </div>
+      </div>
+      <div class="model-row">
+        <div class="model-day"><div class="md-icon">🤝</div><div class="md-label">Fri Afternoon</div><div class="md-name">Social</div></div>
+        <div class="model-body">
+          <h4>Social Activities</h4>
+          <p>Clubs, group sessions, and student meetups. Real friendships, built into the week.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+
+<!-- ════════ HOW WE WORK ════════ -->
+<div class="page" id="page-how">
+
+  <section class="page-hero">
+    <span class="eyebrow light">Our Model</span>
+    <h1>How <em>TOIS</em> Works</h1>
+    <p>An intelligent blend of online learning, in-person school, and social development — designed for the way independent students actually thrive.</p>
+  </section>
+
+  <section class="content-block white">
+    <span class="eyebrow navy" style="display:block;text-align:center">About The School</span>
+    <h2 class="section-title" style="text-align:center;max-width:700px;margin:0 auto 1rem;">A School That Works<br>Around Your Child</h2>
+    <span class="rule center"></span>
+    <div class="intro-para">
+      <p>TOIS — The Online International School — is a secondary and sixth-form institution built on a simple belief: academically capable, self-motivated students aged 11–18 do not need to spend five days a week in a classroom. They need quality teaching, genuine guidance, and the freedom to work at a pace that matches their ability.</p>
+      <p>Our model blends structured online learning with the irreplaceable value of in-person connection. Students attend live online classes three days a week, come into school one day a week for hands-on work, and participate in social activities regularly. It is rigorous, flexible, and built for excellence.</p>
+    </div>
+  </section>
+
+  <section class="content-block cream">
+    <span class="eyebrow navy" style="display:block;text-align:center">The Weekly Structure</span>
+    <h2 class="section-title" style="text-align:center">Your Child's Week at TOIS</h2>
+    <span class="rule center"></span>
+    <div class="schedule-table">
+      <div class="sched-row">
+        <div class="sched-day"><div class="sd-icon">💻</div><div class="sd-name">Monday</div><div class="sd-label">Online</div></div>
+        <div class="sched-body">
+          <h4>Live Online Learning — Day 1</h4>
+          <p>Structured live lessons delivered by qualified teachers in real time. Students engage, ask questions, and collaborate in virtual classrooms from home — no commute, no wasted time.</p>
+        </div>
+      </div>
+      <div class="sched-row">
+        <div class="sched-day"><div class="sd-icon">💻</div><div class="sd-name">Tuesday</div><div class="sd-label">Online</div></div>
+        <div class="sched-body">
+          <h4>Live Online Learning — Day 2</h4>
+          <p>Continued curriculum delivery with focused subject sessions. A consistent timetable ensures steady progress without the pressure or inefficiency of a traditional full school day.</p>
+        </div>
+      </div>
+      <div class="sched-row">
+        <div class="sched-day"><div class="sd-icon">💻</div><div class="sd-name">Wednesday</div><div class="sd-label">Online</div></div>
+        <div class="sched-body">
+          <h4>Live Online Learning — Day 3</h4>
+          <p>Guided study, teacher office hours, and assignment work. Students naturally build the independent learning habits that make them exceptional university applicants.</p>
+        </div>
+      </div>
+      <div class="sched-row red-day">
+        <div class="sched-day"><div class="sd-icon">🏫</div><div class="sd-name">Thursday</div><div class="sd-label">In School</div></div>
+        <div class="sched-body">
+          <h4>In-School Day — The Essential Day</h4>
+          <p>One carefully designed day on campus. Practical subjects, science labs, mock exams, face-to-face teacher sessions, and collaborative work. Everything that truly requires a physical space — nothing wasted.</p>
+        </div>
+      </div>
+      <div class="sched-row">
+        <div class="sched-day"><div class="sd-icon">🤝</div><div class="sd-name">Friday PM</div><div class="sd-label">Social</div></div>
+        <div class="sched-body">
+          <h4>Social Activities &amp; Student Meetups</h4>
+          <p>Group activities, clubs, sport, and social events. Students build genuine friendships and develop social confidence — structured into the week, not left to chance.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="content-block navy">
+    <div class="cam-block">
+      <div class="cam-badge">
+        <span class="cb-icon">🎓</span>
+        <div class="cb-title">Cambridge Assessment</div>
+        <div class="cb-full">International Education (CAIE)</div>
+        <p class="cb-desc">The world's most internationally recognised school curriculum and examination board — trusted by top universities across every continent for over 160 years.</p>
+      </div>
+      <div class="cam-text">
+        <span class="eyebrow light">The Certificate That Matters</span>
+        <h2>A Cambridge Certificate.<br><em>Not a School Name.</em></h2>
+        <p>TOIS follows the Cambridge Assessment International Education (CAIE) curriculum — the same board used by top international schools worldwide. This distinction is everything.</p>
+        <div class="cam-point">
+          <p><strong>Universities ask for the board certificate, not the school's name.</strong> When your child applies to university, what matters is the Cambridge certificate and the grades on it — not which institution prepared them.</p>
+        </div>
+        <div class="cam-point">
+          <p>This is how every international British-curriculum school works — from London to Dubai to Singapore. The certificate is issued by Cambridge. TOIS simply delivers the preparation at a fraction of the cost.</p>
+        </div>
+        <div class="cam-point">
+          <p>Your child graduates with the same internationally recognised qualification as students from any Cambridge-affiliated school in the world. Fully valid for university admissions globally.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+
+<!-- ════════ ABOUT ════════ -->
+<div class="page" id="page-about">
+
+  <section class="page-hero">
+    <span class="eyebrow light">Our Story</span>
+    <h1>About <em>TOIS</em></h1>
+    <p>Built by someone who understood the system from the inside — and knew it could be done better, and fairer, for capable students and their families.</p>
+  </section>
+
+  <section class="founder-section">
+    <span class="eyebrow red">The Founder</span>
+    <h2 class="section-title">Why I Built TOIS</h2>
+    <span class="rule"></span>
+    <div class="founder-grid">
+      <div>
+        <div class="founder-card">
+          <div class="fc-avatar">👤</div>
+          <h3>The Founder</h3>
+          <div class="fc-title">TOIS Founder &amp; Director</div>
+          <div class="fc-tag">Superior Education for Less</div>
+        </div>
+      </div>
+      <div class="founder-text">
+        <h2>I Saw What Was Wrong<br>With International Schools</h2>
+        <p>I spent years working within international and private school education. I saw the fees, the structures, the promises — and I saw what students and families actually received in return. For many capable families, the maths simply did not add up.</p>
+        <div class="quote-pull">
+          <p>"International schools are expensive by design. But expensive is not the same as effective — not for every student. If your child is academically capable, you deserve a model built for them."</p>
+        </div>
+        <p>What troubled me most was not the cost in isolation. It was where the money was going. In most international schools, a very significant proportion of resources — teachers' additional time, specialist support staff, intervention programmes — is directed towards students who are struggling. That is right and proper.</p>
+        <p>But it means that if your son or daughter is academically capable and self-motivated, they are effectively paying into a system that allocates the majority of its additional resource to other children. They are not receiving anything close to proportional value for the premium fees charged.</p>
+        <p>I believe that capable, independent students deserve a model built specifically for them. Not a compromised alternative, but a genuinely excellent education — rigorous, internationally recognised, socially rich, and respectful of both your child's ability and your budget. That is what TOIS is.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="big-stat-block">
+    <span class="bs-num">70%</span>
+    <h2>of school resources serve 30% of students</h2>
+    <p>In most international schools, the majority of specialist time, support staff, and intervention resources are directed towards students who are struggling. If your son or daughter is academically strong, you are paying a premium for a system largely built around someone else's needs. TOIS changes that equation entirely.</p>
+  </section>
+
+  <section class="teachers-section">
+    <div class="ts-head">
+      <span class="eyebrow navy">Our Team</span>
+      <h2 class="section-title">World-Class Teachers,<br>Wherever They Are</h2>
+      <span class="rule center"></span>
+      <p>Our teachers are highly qualified professionals recruited from across the globe. Our online model means we are not limited by geography — we hire who is genuinely excellent.</p>
+    </div>
+    <div class="teacher-grid">
+      <div class="tc">
+        <div class="tc-icon">🌍</div>
+        <h4>Global Recruitment</h4>
+        <p>We recruit the best teachers from around the world. Our online model removes geographical limitations — the only criterion is quality of teaching.</p>
+      </div>
+      <div class="tc">
+        <div class="tc-icon">📚</div>
+        <h4>Fully Qualified</h4>
+        <p>All TOIS teachers hold recognised qualifications in their subjects and have proven experience delivering Cambridge or equivalent international curricula.</p>
+      </div>
+      <div class="tc">
+        <div class="tc-icon">🔄</div>
+        <h4>Continuously Trained</h4>
+        <p>We invest in our teachers' ongoing development. Regular collaborative sessions keep delivery sharp, current, and consistently excellent.</p>
+      </div>
+      <div class="tc">
+        <div class="tc-icon">💡</div>
+        <h4>They Reinvent Our Practice</h4>
+        <p>Our teachers don't just deliver content — they actively shape how we teach. Their feedback and innovation constantly improve the TOIS experience for every student.</p>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+
+<!-- ════════ CONTACT ════════ -->
+<div class="page" id="page-contact">
+
+  <section class="page-hero">
+    <span class="eyebrow light">Get In Touch</span>
+    <h1>We'd Love to<br><em>Hear From You</em></h1>
+    <p>Questions about TOIS? Want to find out if this is the right fit for your child? We respond quickly — just reach out.</p>
+  </section>
+
+  <section class="contact-section">
+    <div class="contact-wrap">
+      <span class="eyebrow red">Contact TOIS</span>
+      <h2 class="section-title">Reach Us Directly</h2>
+      <span class="rule"></span>
+      <p>The fastest way to reach us is via WhatsApp. You can also follow us and get in touch on Facebook. We are happy to answer questions, arrange a call, or walk you through how TOIS would work for your family.</p>
+      <div class="contact-cta-grid">
+        <a href="https://wa.me/46739239014" target="_blank" class="cta-card wa">
+          <span class="cc-icon">💬</span>
+          <h3>WhatsApp</h3>
+          <span class="cc-num">+46 739 239 014</span>
+          <p>Message us directly. We typically reply within a few hours. Available in English and Arabic.</p>
+        </a>
+        <a href="https://www.facebook.com/profile.php?id=61576071861910" target="_blank" class="cta-card fb">
+          <span class="cc-icon">📘</span>
+          <h3>Facebook</h3>
+          <p>Follow us for updates, news, and community posts. Send us a message through our page anytime.</p>
+        </a>
+      </div>
+      <div class="contact-info">
+        <h4>📅 Availability</h4>
+        <div class="info-row"><span class="ir-label">Monday – Friday</span><span class="ir-val">9:00 AM – 6:00 PM</span></div>
+        <div class="info-row"><span class="ir-label">Saturday</span><span class="ir-val">10:00 AM – 2:00 PM</span></div>
+        <div class="info-row"><span class="ir-label">Sunday</span><span class="ir-val">By arrangement</span></div>
+        <div class="info-row"><span class="ir-label">WhatsApp (English &amp; Arabic)</span><span class="ir-val">+46 739 239 014</span></div>
+        <div class="info-row"><span class="ir-label">Typical Response</span><span class="ir-val">Within 3 hours</span></div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">
+    <svg width="34" height="34" viewBox="0 0 80 80" fill="none">
+      <circle cx="40" cy="36" r="26" stroke="rgba(255,255,255,0.35)" stroke-width="2.5" fill="none"/>
+      <ellipse cx="40" cy="36" rx="11" ry="26" stroke="rgba(255,255,255,0.35)" stroke-width="2" fill="none"/>
+      <line x1="14" y1="36" x2="66" y2="36" stroke="rgba(255,255,255,0.35)" stroke-width="2"/>
+      <line x1="17" y1="22" x2="63" y2="22" stroke="rgba(255,255,255,0.25)" stroke-width="1.5"/>
+      <line x1="17" y1="50" x2="63" y2="50" stroke="rgba(255,255,255,0.25)" stroke-width="1.5"/>
+      <rect x="29" y="27" width="22" height="15" rx="2" fill="rgba(192,57,43,0.6)" stroke="rgba(255,255,255,0.35)" stroke-width="1.5"/>
+      <rect x="27" y="42" width="26" height="3" rx="1" fill="rgba(255,255,255,0.35)"/>
+    </svg>
+    <div>
+      <div class="t1">The Online International School</div>
+      <div class="t2">TOIS — Superior Education for Less</div>
+    </div>
+  </div>
+  <p>© 2025 TOIS. Cambridge IGCSE &amp; A-Level preparation.</p>
+</footer>
+
+<script>
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+    document.getElementById('page-' + id).classList.add('active');
+    document.getElementById('nav-' + id).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    document.getElementById('navLinks').classList.remove('open');
+  }
+  function toggleMenu() {
+    document.getElementById('navLinks').classList.toggle('open');
+  }
+</script>
+</body>
+</html>
